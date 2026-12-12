@@ -1,0 +1,60 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Pasang Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Pasang dependensi
+        run: npm install
+
+      - name: Susun folder www
+        run: |
+          rm -rf www
+          mkdir -p www/css www/js
+          cp index.html www/index.html
+          cp style.css www/css/style.css
+          cp car.js game.js main.js www/js/
+
+      - name: Buat proyek Android
+        run: npx cap add android
+
+      - name: Atur layar landscape dan fullscreen
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          STYLES=android/app/src/main/res/values/styles.xml
+          sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' "$MANIFEST"
+          sed -i 's|<item name="windowNoTitle">true</item>|&\n        <item name="android:windowFullscreen">true</item>|' "$STYLES"
+
+      - name: Sinkronkan web ke Android
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Unggah APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: kart-rush-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
