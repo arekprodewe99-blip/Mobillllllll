@@ -1,0 +1,9 @@
+{
+  "appId": "com.kartrush.game",
+  "appName": "Kart Rush",
+  "webDir": "www",
+  "backgroundColor": "#0e1a22",
+  "android": {
+    "allowMixedContent": false
+  }
+}

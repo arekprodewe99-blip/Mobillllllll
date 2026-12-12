@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1a22">
+<title>KART RUSH - Arcade Kart Racing</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game-container">
+  <canvas id="gameCanvas" aria-label="Area balapan"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hud-pos" class="hud-pos">4TH</div>
+      <div class="hud-line">LAP <b id="lap">1 / 3</b></div>
+      <div class="hud-line">⏱ <b id="timer">00:00.0</b></div>
+      <div class="hud-line small">BEST <b id="best">--:--.-</b></div>
+      <div class="hud-line small"><b id="speed">0</b> KM/J</div>
+    </div>
+    <div id="hud-item" class="item-slot"><span id="item-icon"></span><small id="item-count"></small></div>
+    <div class="hud-right">
+      <canvas id="minimap"></canvas>
+      <div class="mini-row">
+        <button id="mute-btn" class="mini-btn" aria-label="Suara">🔊</button>
+        <button id="pause-btn" class="mini-btn" aria-label="Jeda">⏸</button>
+      </div>
+    </div>
+    <div id="countdown"></div>
+    <div id="wrong-way" class="hidden">ARAH SALAH!</div>
+    <div id="toast"></div>
+  </div>
+
+  <section id="controls" class="controls hidden" aria-label="Kontrol permainan">
+    <div class="steering">
+      <button class="control-btn steer" id="left-btn" data-key="left" aria-label="Belok kiri">◀</button>
+      <button class="control-btn steer" id="right-btn" data-key="right" aria-label="Belok kanan">▶</button>
+    </div>
+    <div class="pedals">
+      <button class="control-btn item" id="item-btn" data-key="item" aria-label="Pakai item">ITEM</button>
+      <button class="control-btn drift" id="drift-btn" data-key="drift" aria-label="Drift">DRIFT</button>
+      <button class="control-btn brake" id="brake-btn" data-key="brake" aria-label="Rem">REM</button>
+      <button class="control-btn gas" id="gas-btn" data-key="gas" aria-label="Gas">GAS</button>
+    </div>
+  </section>
+
+  <div id="menu-screen" class="overlay">
+    <div class="panel wide">
+      <p class="eyebrow">ARCADE KART RACING</p>
+      <h1>KART RUSH</h1>
+      <h2>PILIH KART</h2>
+      <div id="kart-options" class="cards"></div>
+      <h2>PILIH SIRKUIT</h2>
+      <div id="circuit-options" class="cards"></div>
+      <div class="stack">
+        <button id="solo-btn" class="primary-btn">SOLO VS AI</button>
+        <button id="online-btn" class="primary-btn alt">MAIN DENGAN HP LAIN</button>
+        <button id="menu-mute-btn" class="link-btn">🔊 Suara: Nyala</button>
+      </div>
+      <p class="help">Keyboard: WASD / Panah • Spasi / Shift = Drift • E / Enter / X = Item • P / Esc = Jeda<br>Layar sentuh: kiri bawah kemudi, kanan bawah ITEM • DRIFT • REM • GAS</p>
+    </div>
+  </div>
+
+  <div id="lobby-screen" class="overlay hidden">
+    <div class="panel wide">
+      <p class="eyebrow">MULTIPLAYER P2P</p>
+      <h1>HP LAIN</h1>
+      <p id="net-status" class="description">Pilih peran. Satu HP jadi Host, satu lagi Guest.</p>
+
+      <div id="lobby-choose" class="stack">
+        <button id="host-btn" class="primary-btn">BUAT ROOM (HOST)</button>
+        <button id="join-btn" class="primary-btn alt">GABUNG ROOM (GUEST)</button>
+        <button id="ai-only-btn" class="secondary-btn">MAIN LAWAN AI SAJA</button>
+        <button id="lobby-back-btn" class="link-btn">‹ Kembali</button>
+      </div>
+
+      <div id="lobby-host" class="stack hidden">
+        <label for="host-offer">1. Kirim kode room ini ke HP teman</label>
+        <textarea id="host-offer" readonly rows="3" placeholder="Membuat kode room..."></textarea>
+        <button id="host-copy-btn" class="secondary-btn">SALIN KODE ROOM</button>
+        <label for="host-answer">2. Tempel kode jawaban dari teman</label>
+        <textarea id="host-answer" rows="3" placeholder="Tempel kode jawaban di sini"></textarea>
+        <button id="host-connect-btn" class="primary-btn">HUBUNGKAN</button>
+        <button id="net-start-btn" class="primary-btn hidden">MULAI BALAP</button>
+        <button class="link-btn lobby-cancel">Batal</button>
+      </div>
+
+      <div id="lobby-guest" class="stack hidden">
+        <label for="guest-offer">1. Tempel kode room dari Host</label>
+        <textarea id="guest-offer" rows="3" placeholder="Tempel kode room di sini"></textarea>
+        <button id="guest-make-btn" class="primary-btn">BUAT JAWABAN</button>
+        <label for="guest-answer">2. Kirim kode jawaban ini ke Host</label>
+        <textarea id="guest-answer" readonly rows="3" placeholder="Kode jawaban muncul di sini"></textarea>
+        <button id="guest-copy-btn" class="secondary-btn">SALIN KODE JAWABAN</button>
+        <button class="link-btn lobby-cancel">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel">
+      <p class="eyebrow">PERMAINAN DIJEDA</p>
+      <h1>PAUSE</h1>
+      <p id="pause-note" class="description hidden">Mode online: balapan tetap berjalan di HP lain.</p>
+      <div class="stack">
+        <button id="resume-btn" class="primary-btn">LANJUTKAN</button>
+        <button id="quit-btn" class="secondary-btn">KELUAR KE MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="finish-screen" class="overlay hidden">
+    <div class="panel">
+      <p class="eyebrow">BALAPAN SELESAI</p>
+      <h1 id="finish-title">FINISH!</h1>
+      <p id="finish-time" class="description">Waktu kamu: 00:00.0</p>
+      <ol id="results" class="results"></ol>
+      <div class="stack">
+        <button id="restart-btn" class="primary-btn">BALAP LAGI</button>
+        <button id="menu-btn" class="secondary-btn">MENU UTAMA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/car.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
